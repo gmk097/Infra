@@ -1,0 +1,56 @@
+
+name: Deploy QA Infrastructure
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "envs/qa/**"
+      - "modules/**"
+
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+
+      confirm_destroy:
+        description: 'Type "destroy" to confirm destruction'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-qa
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      inputs.action != 'destroy' ||
+      inputs.confirm_destroy == 'destroy'
+
+    uses: ./.github/workflows/infra-engine.yml
+
+    with:
+      environment: qa
+      working_dir: envs/qa
+      backend_config_file: backend-qa.hcl
+
+      action: >-
+        ${{
+          github.event_name == 'pull_request' && 'plan_only' ||
+          (inputs.action == 'plan' && 'plan_only' || inputs.action)
+        }}
+
+    secrets: inherit

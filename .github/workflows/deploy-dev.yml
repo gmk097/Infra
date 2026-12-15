@@ -1,0 +1,67 @@
+
+name: Deploy Dev Infrastructure
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "envs/dev/**"
+      - "modules/**"
+
+  push:
+    branches: [main]
+    paths:
+      - "envs/dev/**"
+      - "modules/**"
+
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
+
+      confirm_destroy:
+        description: 'Type "destroy" to confirm destruction'
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main' &&
+      (
+        inputs.action != 'destroy' ||
+        inputs.confirm_destroy == 'destroy'
+      )
+
+    uses: ./.github/workflows/infra-engine.yml
+
+    with:
+      environment: dev
+      working_dir: envs/dev
+      backend_config_file: backend-dev.hcl
+
+      action: >-
+        ${{
+          github.event_name == 'pull_request' && 'plan_only' ||
+          github.event_name == 'push' && 'plan_only' ||
+          (inputs.action == 'plan' && 'plan_only' || inputs.action)
+        }}
+
+    secrets: inherit
