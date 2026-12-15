@@ -49,6 +49,9 @@ jobs:
         working-directory: ${{ inputs.working_dir }}
 
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
       - name: Validate Action
         shell: bash
         env:
@@ -63,9 +66,6 @@ jobs:
               exit 1
               ;;
           esac
-
-      - name: Checkout Code
-        uses: actions/checkout@v5
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
