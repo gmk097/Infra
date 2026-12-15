@@ -40,7 +40,10 @@ jobs:
     name: "Terraform Plan (${{ inputs.environment }})"
     runs-on: ubuntu-latest
     container:
-      image: hashicorp/terraform:1.17
+      image: krishna0011/awscli-tf-1.5:latest
+      credentials:
+        username: ${{ vars.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PAT }}
 
     environment: plan-${{ inputs.environment }}
 
@@ -49,6 +52,9 @@ jobs:
         working-directory: ${{ inputs.working_dir }}
 
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
       - name: Validate Action
         shell: bash
         env:
@@ -63,9 +69,6 @@ jobs:
               exit 1
               ;;
           esac
-
-      - name: Checkout Code
-        uses: actions/checkout@v5
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
