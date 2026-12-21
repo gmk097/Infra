@@ -40,7 +40,8 @@ jobs:
     name: "Terraform Plan (${{ inputs.environment }})"
     runs-on: ubuntu-latest
     container:
-      image: krishna0011/awscli-tf-1.5:latest
+      image: krishna0011/terraform-runner:1.17.3
+
       credentials:
         username: ${{ vars.DOCKER_USERNAME }}
         password: ${{ secrets.DOCKER_PAT }}
@@ -148,7 +149,10 @@ jobs:
 
     runs-on: ubuntu-latest
     container:
-      image: hashicorp/terraform:1.17
+      image: krishna0011/awscli-tf-1.5:latest
+      credentials:
+        username: ${{ vars.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PAT }}
 
     needs: plan
 
