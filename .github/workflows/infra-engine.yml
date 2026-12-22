@@ -46,7 +46,7 @@ jobs:
         username: krishna0011
         password: ${{ secrets.DOCKER_PAT }}
 
-    environment: plan-${{ inputs.environment }}
+    environment: ${{ inputs.environment }}
 
     defaults:
       run:
@@ -55,26 +55,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v5
-
-      - name: Verify Docker credential configuration
-        shell: bash
-        env:
-          DOCKER_USER: ${{ vars.DOCKER_USERNAME }}
-          DOCKER_TOKEN: ${{ secrets.DOCKER_PAT }}
-        run: |
-          if [[ -n "$DOCKER_USER" ]]; then
-            echo "Docker username is available"
-          else
-            echo "Docker username is EMPTY"
-            exit 1
-          fi
-
-          if [[ -n "$DOCKER_TOKEN" ]]; then
-            echo "Docker PAT is available"
-          else
-            echo "Docker PAT is EMPTY"
-            exit 1
-          fi
 
       - name: Validate Action
         shell: bash
