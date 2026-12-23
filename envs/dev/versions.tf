@@ -3,10 +3,10 @@ terraform {
 
   backend "s3" {
     # Placeholders - real values come from backend config file
-    bucket         = "placeholder"
-    key            = "placeholder"
-    region         = "placeholder"
-    encrypt        = true
+    bucket  = "placeholder"
+    key     = "placeholder"
+    region  = "placeholder"
+    encrypt = true
   }
 
   required_providers {
@@ -29,5 +29,5 @@ terraform {
     #   source  = "hashicorp/tls"
     #   version = "~> 4.0"
     # }
-}
+  }
 }
