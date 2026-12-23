@@ -40,7 +40,7 @@ jobs:
     name: "Terraform Plan (${{ inputs.environment }})"
     runs-on: ubuntu-latest
     container:
-      image: krishna0011/terraform-runner:1.17.3-r3
+      image: krishna0011/terraform-runner:1.17.3-r4
 
       credentials:
         username: krishna0011
@@ -79,6 +79,31 @@ jobs:
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
         working-directory: .
+      
+      - name: Debug OIDC Claims
+        shell: bash
+        env:
+          ACTIONS_ID_TOKEN_REQUEST_URL: ${{ env.ACTIONS_ID_TOKEN_REQUEST_URL }}
+          ACTIONS_ID_TOKEN_REQUEST_TOKEN: ${{ env.ACTIONS_ID_TOKEN_REQUEST_TOKEN }}
+        run: |
+          RESPONSE=$(curl -sS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+
+          TOKEN=$(echo "$RESPONSE" | jq -r '.value')
+
+          if [[ -z "$TOKEN" || "$TOKEN" == "null" ]]; then
+            echo "Failed to retrieve OIDC token"
+            exit 1
+          fi
+
+          PAYLOAD=$(echo "$TOKEN" | cut -d '.' -f2)
+          PAYLOAD=$(echo "$PAYLOAD" | tr '_-' '/+')
+          PAYLOAD=$(printf '%s' "$PAYLOAD" | base64 -d 2>/dev/null)
+
+          echo "$PAYLOAD" | jq '{iss, aud, sub, repository, ref, environment}'
+      
+      
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v5
@@ -149,7 +174,7 @@ jobs:
 
     runs-on: ubuntu-latest
     container:
-      image: ${{ vars.DOCKER_USERNAME }}/terraform-runner:1.17.3-r3
+      image: ${{ vars.DOCKER_USERNAME }}/terraform-runner:1.17.3-r4
       credentials:
         username: ${{ vars.DOCKER_USERNAME }}
         password: ${{ secrets.DOCKER_PAT }}
