@@ -149,7 +149,7 @@ jobs:
 
     runs-on: ubuntu-latest
     container:
-      image: krishna0011/terraform-runner:1.17.3-r3
+      image: ${{ vars.DOCKER_USERNAME }}/terraform-runner:1.17.3-r3
       credentials:
         username: ${{ vars.DOCKER_USERNAME }}
         password: ${{ secrets.DOCKER_PAT }}
