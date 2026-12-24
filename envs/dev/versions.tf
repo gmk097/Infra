@@ -3,8 +3,8 @@ terraform {
 
   backend "s3" {
     # Placeholders - real values come from backend config file
-    
-    
+
+
   }
 
   required_providers {
