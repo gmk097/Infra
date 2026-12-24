@@ -56,6 +56,7 @@ jobs:
       environment: dev
       working_dir: envs/dev
       backend_config_file: backend_config_dev.hcl
+      var_file: variables.tfvars
 
       action: >-
         ${{
