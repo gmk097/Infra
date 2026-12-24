@@ -7,5 +7,5 @@ module "vpc" {
   project_name           = var.project_name
   enable_nat_gateway     = true
   one_nat_gateway_per_az = false
-  tags = local.common_tags
+  tags                   = local.common_tags
 }

@@ -40,15 +40,22 @@ jobs:
     name: "Terraform Plan (${{ inputs.environment }})"
     runs-on: ubuntu-latest
     container:
-      image: hashicorp/terraform:1.17
+      image: krishna0011/terraform-runner:1.17.3-r4
 
-    environment: plan-${{ inputs.environment }}
+      credentials:
+        username: krishna0011
+        password: ${{ secrets.DOCKER_PAT }}
+
+    environment: ${{ inputs.environment }}
 
     defaults:
       run:
         working-directory: ${{ inputs.working_dir }}
 
     steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
       - name: Validate Action
         shell: bash
         env:
@@ -64,9 +71,6 @@ jobs:
               ;;
           esac
 
-      - name: Checkout Code
-        uses: actions/checkout@v5
-
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
         with:
@@ -75,7 +79,7 @@ jobs:
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
         working-directory: .
-
+      
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v5
         with:
@@ -145,7 +149,10 @@ jobs:
 
     runs-on: ubuntu-latest
     container:
-      image: hashicorp/terraform:1.17
+      image: ${{ vars.DOCKER_USERNAME }}/terraform-runner:1.17.3-r4
+      credentials:
+        username: ${{ vars.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PAT }}
 
     needs: plan
 
