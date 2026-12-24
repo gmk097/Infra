@@ -8,12 +8,6 @@ on:
       - "envs/dev/**"
       - "modules/**"
 
-  push:
-    branches: [main]
-    paths:
-      - "envs/dev/**"
-      - "modules/**"
-
   workflow_dispatch:
     inputs:
       action:
@@ -61,7 +55,6 @@ jobs:
       action: >-
         ${{
           github.event_name == 'pull_request' && 'plan_only' ||
-          github.event_name == 'push' && 'plan_only' ||
           (inputs.action == 'plan' && 'plan_only' || inputs.action)
         }}
 
