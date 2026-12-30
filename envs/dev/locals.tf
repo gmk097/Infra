@@ -11,8 +11,8 @@ locals {
   env         = var.environment
   # Common tags
   common_tags = merge({
-    Environment = var.environment
-    Project     = var.project_name
+    Environment = local.env
+    Project     = local.project_name
     ManagedBy   = "terraform"
   }, var.tags)
 
